@@ -1,0 +1,8 @@
+[package]
+name = "arfix"
+version = "0.1.0"
+edition = "2021"
+description = "Prepare Arabic text for games that lack right-to-left support"
+license = "MIT"
+
+[dependencies]

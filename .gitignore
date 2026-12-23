@@ -1,0 +1,27 @@
+# Rust
+target/
+**/*.rs.bk
+*.pdb
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+test-env/
+offline-unitypy/
+
+# Game files and extracted content: never commit these
+/game/
+/extracted/
+/dumps/
+*.assets
+*.resS
+*.resource
+*.bundle
+*.unity3d
+*.pak
+
+# Secrets and OS files
+.env
+.DS_Store
+Thumbs.db

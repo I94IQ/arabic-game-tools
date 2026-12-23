@@ -1,0 +1,62 @@
+name: Prepare offline UnityPy tools
+
+on:
+  push:
+    paths:
+      - '.github/workflows/prepare-unitypy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-toolchain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Set up matching Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+      - name: Build offline wheels
+        run: |
+          mkdir -p offline-unitypy/wheels
+          python -m pip wheel --wheel-dir offline-unitypy/wheels 'UnityPy==1.25.4'
+      - name: Test installation with package indexes disabled
+        run: |
+          python -m venv test-env
+          test-env/bin/python -m pip install --no-index --find-links=offline-unitypy/wheels 'UnityPy==1.25.4'
+          test-env/bin/python -m pip check
+          test-env/bin/python -c "import UnityPy; assert UnityPy.__version__ == '1.25.4'; print('UnityPy import verified:', UnityPy.__version__)"
+          test-env/bin/python -m pip freeze > offline-unitypy/requirements.lock.txt
+      - name: Record wheel hashes and platform
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, platform
+          root = pathlib.Path('offline-unitypy')
+          wheels = sorted((root / 'wheels').glob('*.whl'))
+          if not wheels:
+              raise RuntimeError('No wheels collected')
+          manifest = {
+              'purpose': 'Offline developer dependencies only; contains no game texts or assets',
+              'python': platform.python_version(),
+              'machine': platform.machine(),
+              'system': platform.system(),
+              'libc': platform.libc_ver(),
+              'unitypy_version': '1.25.4',
+              'offline_install_and_import_passed': True,
+              'game_build_tested': False,
+              'files': [{'path': 'wheels/' + p.name, 'bytes': p.stat().st_size,
+                         'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in wheels]
+          }
+          (root / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+          PY
+      - name: Save verified offline toolchain
+        uses: actions/upload-artifact@v7
+        with:
+          name: unitypy-1.25.4-linux-x64-py312-offline
+          path: offline-unitypy/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
