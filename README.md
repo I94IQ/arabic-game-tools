@@ -62,3 +62,7 @@ The workflow `prepare-unitypy.yml` packages UnityPy for offline use in future te
 ## Feedback
 
 Bug reports with example strings are welcome through GitHub Issues.
+
+## عن المشروع
+
+هدفي أن تظهر العربية في الألعاب بشكل صحيح. البداية أداة arfix لإصلاح ظهور النص العربي، وخطوتي القادمة أدوات تساعد في استخراج النص وترجمته. المشروع في بدايته، وأرحّب بأي ملاحظة أو مثال لنص يظهر بشكل خاطئ.
